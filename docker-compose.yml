@@ -1,0 +1,52 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: academy_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    ports:
+      - "5173:5173"
+    depends_on:
+      - db
+    networks:
+      - academy
+
+  nginx:
+    image: nginx:alpine
+    container_name: academy_nginx
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx:/etc/nginx/conf.d
+    depends_on:
+      - app
+    networks:
+      - academy
+
+  db:
+    image: mysql:8
+    container_name: academy_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: academy
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: academy
+      MYSQL_PASSWORD: root
+    ports:
+      - "3305:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - academy
+
+volumes:
+  dbdata:
+
+networks:
+  academy:
